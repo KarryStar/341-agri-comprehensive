@@ -315,7 +315,7 @@ function viewTerms(){
   <div class="section-t"><span class="en">名词解释 · ${list.length}/${TERMS.length}</span><span class="sub">已背 ${nLearned} 个 · 点击卡片展开释义，可标记已背</span></div>
   <hr class="divider">
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
-    <input id="termQ" placeholder="搜索名词…" value="${esc(state.termQ)}" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:13px">
+    <input id="termQ" class="term-search" placeholder="搜索名词…" value="${esc(state.termQ)}">
     <div style="display:flex;gap:8px">
       <button class="f ${state.termSub==="全部"?"on":""}" data-termsf="全部" style="padding:6px 12px;border-radius:8px;font-size:12.5px;${state.termSub==="全部"?"background:var(--green-700);color:#fff":"background:#fff;border:1px solid var(--line)"}">全部</button>
       ${SUBJECTS.map(s=>`<button class="f ${state.termSub===s.id?"on":""}" data-termsf="${s.id}" style="padding:6px 12px;border-radius:8px;font-size:12.5px;${state.termSub===s.id?"background:var(--green-700);color:#fff":"background:#fff;border:1px solid var(--line)"}">${esc(s.name)}</button>`).join("")}
@@ -410,7 +410,7 @@ function viewQuiz(){
 function kpChipsHtml(q){return kpsOf(q).map(k=>kpChip(k));}
 
 /* ===== 事件绑定 ===== */
-function closeSide(){$("#sidebar").classList.remove("open");$("#mask").classList.remove("open");}
+function closeSide(){$("#sidebar").classList.remove("open");$("#mask").classList.remove("open");document.body.classList.remove("no-scroll");}
 function bind(){
   $$("[data-go]").forEach(el=>el.addEventListener("click",()=>{
     const k=el.dataset.go;
@@ -423,7 +423,8 @@ function bind(){
     closeSide();
   }));
   function goChapter(id){closeSide();const target="#/chapter/"+id;if(location.hash===target){applyHash();render();}else location.hash=target;}
-  $("#menuBtn").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#mask").classList.add("open");});
+  /* 抽屉打开时锁定背景滚动（body.no-scroll） */
+$("#menuBtn").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#mask").classList.add("open");document.body.classList.add("no-scroll");});
   $("#mask").addEventListener("click",closeSide);
   $("#fab").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
   /* 考点跳转 */
@@ -535,7 +536,7 @@ document.addEventListener("click",e=>{
     $$(".rq.open").forEach(el=>el.classList.remove("open"));
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")$$(".rq.open").forEach(el=>el.classList.remove("open"));
+  if(e.key==="Escape"){$$(".rq.open").forEach(el=>el.classList.remove("open"));closeSide();}
 });
 
 /* 启动 */
