@@ -215,7 +215,7 @@ function viewHome(){
        ["阶段二 · 3 周","背重点：名词解释全部卡片过两遍；★★★★★ 考点逐条背诵；真题按年份先做旧年份感受题型与难度。","名词解释与高频考点过关"],
        ["阶段三 · 2 周","刷真题：2020-2022 真题逐题手写（C 语言上机敲代码、数据库手写 SQL、机械默写要点）；错题回章节定位盲区。","真题全部吃透、形成答题框架"],
        ["阶段四 · 考前","查漏补缺：自测练习全刷（对错都看解析）；按高频考点榜单自查；回归考纲读教材补漏。","高频考点零盲区"]]
-    .map(p=>`<div class="card" style="padding:16px 18px"><div class="hd" style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="badge gold">${p[0]}</span></div><div style="font-size:13.5px;color:#33413A">${p[1]}</div><div class="tip" style="margin-top:10px"><b>目标 · </b>${p[2]}</div></div>`).join("")}
+    .map(p=>`<div class="card" style="padding:16px 18px"><div class="hd" style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="badge gold">${p[0]}</span></div><div style="font-size:var(--fs-read-sub);line-height:1.7;color:#33413A">${p[1]}</div><div class="tip" style="margin-top:10px"><b>目标 · </b>${p[2]}</div></div>`).join("")}
   </div>
 
   <div class="section-t"><span class="en">考试概况</span><span class="sub">真题规律 · 分值分布</span></div>

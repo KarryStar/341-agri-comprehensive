@@ -11,6 +11,9 @@
   --serif:"Noto Serif SC","Songti SC","SimSun",serif;
   --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --radius:14px;
+  /* 阅读字号：需要持续专注阅读的知识类文本（考点、题干、选项、解析等）；
+     侧边栏、按钮、标签、筛选等功能类文本不引用这些变量 */
+  --fs-read:16px; --fs-read-sub:15px; --fs-read-title:17px; --fs-read-code:14px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -106,6 +109,9 @@ a{color:inherit;text-decoration:none}
 .subj-card p{font-size:13px;color:var(--ink-2);margin-bottom:10px;min-height:52px}
 .subj-card .meta{font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between}
 .subj-card .meta .star{color:var(--gold-600);letter-spacing:1px}
+/* 首页备考路线卡片里的「目标」行（.tip 在 .pt 之外使用） */
+.card>.tip{margin-top:10px;font-size:var(--fs-read-sub);color:var(--green-700);background:var(--green-50);border-radius:8px;padding:8px 12px}
+.card>.tip b{font-weight:600}
 
 /* 章节卡片 */
 .chap-list{display:grid;gap:12px}
@@ -133,18 +139,19 @@ a{color:inherit;text-decoration:none}
 .ch-nav a:only-child{margin:0 auto;max-width:260px}
 
 /* 知识点卡片 */
-.pt{position:relative;padding:16px 16px 14px 18px;margin-bottom:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green-500);scroll-margin-top:70px}
+.pt{position:relative;padding:18px 18px 16px 20px;margin-bottom:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green-500);scroll-margin-top:70px}
 .pt.s3{border-left-color:var(--red)}
 .pt.s2{border-left-color:var(--gold-500)}
 .pt.flash{animation:flashBg 1.6s ease}
 @keyframes flashBg{0%,60%{background:#FBF3DE;border-color:var(--gold-500)}100%{background:var(--card);border-color:var(--line)}}
-.pt .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
-.pt .hd .tt{font-weight:700;font-size:15px;font-family:var(--serif)}
+.pt .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pt .hd .tt{font-weight:700;font-size:var(--fs-read-title);font-family:var(--serif)}
 .pt .hd .st{font-size:12px;color:var(--gold-600);letter-spacing:1px}
-.pt .bd{font-size:14px;color:#33413A}
-.pt .bd p{margin:6px 0}
+.pt .bd{font-size:var(--fs-read);color:#33413A}
+.pt .bd p{margin:8px 0}
 .pt .bd .term{display:block}
-.pt .tip{margin-top:8px;font-size:12.5px;color:var(--green-700);background:var(--green-50);border-radius:8px;padding:6px 10px}
+.pt .bd pre{font-family:"Consolas","Courier New",monospace;font-size:var(--fs-read-code);background:var(--green-50);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-x:auto;line-height:1.6;white-space:pre-wrap;color:#2B4A3C}
+.pt .tip{margin-top:10px;font-size:var(--fs-read-sub);color:var(--green-700);background:var(--green-50);border-radius:8px;padding:8px 12px}
 .pt .tip b{font-weight:600}
 
 /* 考点关联题 */
@@ -154,9 +161,9 @@ a{color:inherit;text-decoration:none}
 .relq .rq .tg{font-weight:700;margin-right:5px}
 .relq .rq .tg.z{color:var(--blue)}
 .relq .rq .tg.o{color:var(--gold-600)}
-.kp-pop{position:absolute;bottom:calc(100% + 10px);left:0;z-index:80;width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(22,43,35,.18);padding:12px 14px;font-size:12.5px;line-height:1.65;color:#33413A;display:none;pointer-events:auto}
+.kp-pop{position:absolute;bottom:calc(100% + 10px);left:0;z-index:80;width:320px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(22,43,35,.18);padding:14px 16px;font-size:var(--fs-read-sub);line-height:1.65;color:#33413A;display:none;pointer-events:auto}
 .relq .rq:hover .kp-pop,.relq .rq.open .kp-pop{display:block}
-.kp-pop .kp-t{font-weight:700;color:var(--green-900);font-size:13px;margin-bottom:4px}
+.kp-pop .kp-t{font-weight:700;color:var(--green-900);font-size:var(--fs-read-title);margin-bottom:4px}
 .kp-pop .kp-q{color:#5A6B60}
 .kp-pop .kp-a{color:var(--green-700);margin-top:6px}
 .kp-pop .kp-go{display:block;margin-top:8px;font-size:11.5px;color:var(--blue);font-weight:600}
@@ -165,7 +172,7 @@ a{color:inherit;text-decoration:none}
 /* 题目关联考点入口 */
 .kp-link{position:relative;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--blue);background:var(--blue-bg);border-radius:99px;padding:2px 9px;cursor:pointer;flex:none}
 .kp-link:hover,.kp-link.open{background:var(--green-700);color:#fff}
-.kp-link .kp-pop{width:240px}
+.kp-link .kp-pop{width:280px}
 .kp-link:hover .kp-pop,.kp-link.open .kp-pop{display:block}
 .exam-card .hd .kp-link{margin-left:auto}
 .quiz-q .q-t .kp-link{vertical-align:middle}
@@ -174,23 +181,23 @@ a{color:inherit;text-decoration:none}
 
 /* 表格 */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin:10px 0 16px}
-.tbl-wrap table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.tbl-wrap table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--fs-read-sub)}
 .tbl-wrap th,.tbl-wrap td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
-.tbl-wrap thead th{background:var(--green-50);color:var(--green-900);font-weight:600;font-size:12.5px}
+.tbl-wrap thead th{background:var(--green-50);color:var(--green-900);font-weight:600;font-size:14px}
 .tbl-wrap tr:last-child td{border-bottom:none}
 
 /* 真题页 */
 .filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
 .filter-row .f{font-size:13px;color:var(--ink-2)}
 .filter-row select{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer}
-.exam-card{padding:16px 18px;margin-bottom:14px}
+.exam-card{padding:18px 20px;margin-bottom:14px}
 .exam-card .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .exam-card .meta .kps{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-.exam-card .q{font-weight:700;font-size:15px;font-family:var(--serif);line-height:1.85;white-space:pre-line;margin-top:8px}
+.exam-card .q{font-weight:700;font-size:var(--fs-read-title);font-family:var(--serif);line-height:1.8;white-space:pre-line;margin-top:8px}
 .exam-card .ans{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .exam-card .ans .a-t{font-size:12px;color:var(--ink-3);margin-bottom:4px;display:flex;gap:8px;align-items:center}
-.exam-card .ans .a-b{font-size:13.5px;color:#33413A}
-.exam-card .ans pre{font-family:"Consolas","Courier New",monospace;font-size:12.5px;background:var(--green-50);border-radius:8px;padding:10px 12px;overflow-x:auto;line-height:1.6;white-space:pre;color:#2B4A3C}
+.exam-card .ans .a-b{font-size:var(--fs-read);line-height:1.75;color:#33413A}
+.exam-card .ans pre{font-family:"Consolas","Courier New",monospace;font-size:var(--fs-read-code);background:var(--green-50);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-x:auto;line-height:1.6;white-space:pre-wrap;color:#2B4A3C}
 .exam-card .ans .a-b .kw{color:var(--blue);font-weight:600}
 .collapse-btn{margin-top:8px;font-size:12px;color:var(--green-700);background:var(--green-50);border-radius:8px;padding:5px 14px}
 .collapse-btn:hover{background:var(--green-100)}
@@ -199,15 +206,15 @@ a{color:inherit;text-decoration:none}
 .quiz-q{padding:18px;margin-bottom:14px}
 .quiz-q .q-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
 .quiz-q .q-t .kps{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-.quiz-q .q{font-weight:700;font-size:15px;font-family:var(--serif);line-height:1.85;white-space:pre-line;margin-top:8px}
+.quiz-q .q{font-weight:700;font-size:var(--fs-read-title);font-family:var(--serif);line-height:1.8;white-space:pre-line;margin-top:8px}
 .quiz-q .opts{display:grid;gap:8px}
-.quiz-q .opt{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;cursor:pointer;transition:all .12s;background:#fff}
+.quiz-q .opt{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:var(--fs-read);line-height:1.6;cursor:pointer;transition:all .12s;background:#fff}
 .quiz-q .opt:hover{border-color:var(--green-500);background:var(--green-50)}
 .quiz-q .opt input{margin-top:4px;flex:none}
 .quiz-q .opt label{cursor:pointer;flex:1}
 .quiz-q .opt.right{border-color:var(--green-500);background:var(--green-50)}
 .quiz-q .opt.wrong{border-color:var(--red);background:var(--red-bg)}
-.quiz-q .expl{margin-top:10px;border-radius:10px;padding:10px 13px;font-size:13px;display:none}
+.quiz-q .expl{margin-top:10px;border-radius:10px;padding:11px 14px;font-size:var(--fs-read-sub);line-height:1.7;display:none}
 .quiz-q .expl.show{display:block}
 .quiz-q .expl.ok{background:var(--green-50);color:var(--green-700)}
 .quiz-q .expl.no{background:var(--red-bg);color:var(--red)}
@@ -220,8 +227,8 @@ a{color:inherit;text-decoration:none}
 .term-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .term-card{padding:14px 16px;cursor:pointer;transition:transform .12s}
 .term-card:hover{transform:translateY(-2px)}
-.term-card .t{font-weight:700;font-family:var(--serif);font-size:14.5px;display:flex;align-items:center;gap:8px}
-.term-card .d{font-size:12.5px;color:var(--ink-2);margin-top:6px;display:none}
+.term-card .t{font-weight:700;font-family:var(--serif);font-size:var(--fs-read-title);display:flex;align-items:center;gap:8px}
+.term-card .d{font-size:var(--fs-read-sub);line-height:1.7;color:var(--ink-2);margin-top:8px;display:none}
 .term-card.open .d{display:block}
 .term-card .d.show{display:block}
 .term-card .chev{font-size:12px;color:var(--ink-3);margin-left:auto}
@@ -239,7 +246,7 @@ a{color:inherit;text-decoration:none}
 .media-grid figure{margin:0}
 .media-grid img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
 .media-grid video{width:100%;border-radius:10px;background:#000;display:block}
-.media-grid .cap{font-size:12px;color:var(--ink-2);margin-top:4px}
+.media-grid .cap{font-size:14px;color:var(--ink-2);margin-top:4px}
 @media (max-width:700px){.media-grid{grid-template-columns:1fr}}
 
 /* 提示条 */
