@@ -323,15 +323,34 @@ function viewChapter(){
 }
 
 /* ===== 名词解释 ===== */
-function viewTerms(){
+/* 当前科目/已背筛选与搜索词命中的名词 */
+function termList(){
   const q=state.termQ.trim();
   const learned=store.get("termLearned",{});
-  let list=TERMS.filter(t=>(state.termSub==="全部"||t.s===state.termSub)
+  return TERMS.filter(t=>(state.termSub==="全部"||t.s===state.termSub)
     &&(state.termLearn==="全部"||(state.termLearn==="已背")===!!learned[t.t])
     &&(!q||t.t.includes(q)||t.d.includes(q)));
-  const nLearned=Object.keys(learned).length;
+}
+/* 名词卡片列表与空结果提示；搜索时只重绘这一段 */
+function termListHtml(list){
+  const learned=store.get("termLearned",{});
   return `
-  <div class="section-t"><span class="en">名词解释 · ${list.length}/${TERMS.length}</span><span class="sub">已背 ${nLearned} 个 · 点击卡片展开释义，可标记已背</span></div>
+  <div class="term-grid">
+    ${list.map(t=>{const l=learned[t.t];const s=SUBJECTS.find(x=>x.id===t.s);return `
+    <div class="card term-card ${l?"s2":""}" data-term="${esc(t.t)}" style="${l?"border-color:var(--green-500)":""}">
+      <div class="t"><span class="badge ${s.color}">${esc(s.name.slice(0,4))}</span>${esc(t.t)}<span class="chev">▾</span></div>
+      <div class="d">${esc(t.d)}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+        <button class="mark ${l?"on":""}" data-term="${esc(t.t)}" style="font-size:12px;padding:4px 12px;border-radius:99px;${l?"background:var(--green-700);color:#fff":"background:var(--green-50);color:var(--green-700)"}">${l?"已背 ✓ 点击取消":"标记已背"}</button>
+      </div>
+    </div>`;}).join("")}
+  </div>`+(list.length===0?`<div class="empty">没有匹配的名词，换个关键词试试</div>`:"");
+}
+function viewTerms(){
+  const list=termList();
+  const nLearned=Object.keys(store.get("termLearned",{})).length;
+  return `
+  <div class="section-t"><span class="en">名词解释 · <span id="termCount">${list.length}</span>/${TERMS.length}</span><span class="sub">已背 ${nLearned} 个 · 点击卡片展开释义，可标记已背</span></div>
   <hr class="divider">
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
     <input id="termQ" class="term-search" placeholder="搜索名词…" value="${esc(state.termQ)}">
@@ -345,19 +364,27 @@ function viewTerms(){
     <button class="f ${state.termLearn==="未背"?"on":""}" data-learnf="未背" style="padding:5px 12px;border-radius:99px;font-size:12px;${state.termLearn==="未背"?"background:var(--green-100);color:var(--green-700)":"background:#fff;border:1px solid var(--line)"}">未背</button>
     <button class="f ${state.termLearn==="已背"?"on":""}" data-learnf="已背" style="padding:5px 12px;border-radius:99px;font-size:12px;${state.termLearn==="已背"?"background:var(--green-100);color:var(--green-700)":"background:#fff;border:1px solid var(--line)"}">已背</button>
   </div>
-  <div class="term-grid">
-    ${list.map(t=>{const l=learned[t.t];const s=SUBJECTS.find(x=>x.id===t.s);return `
-    <div class="card term-card ${l?"s2":""}" data-term="${esc(t.t)}" style="${l?"border-color:var(--green-500)":""}">
-      <div class="t"><span class="badge ${s.color}">${esc(s.name.slice(0,4))}</span>${esc(t.t)}<span class="chev">▾</span></div>
-      <div class="d">${esc(t.d)}</div>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
-        <button class="mark ${l?"on":""}" data-term="${esc(t.t)}" style="font-size:12px;padding:4px 12px;border-radius:99px;${l?"background:var(--green-700);color:#fff":"background:var(--green-50);color:var(--green-700)"}">${l?"已背 ✓ 点击取消":"标记已背"}</button>
-      </div>
-    </div>`;}).join("")}
-  </div>
-  ${list.length===0?`<div class="empty">没有匹配的名词，换个关键词试试</div>`:""}`;
+  <div id="termList">${termListHtml(list)}</div>`;
 }
-
+/* 搜索词变化时只重绘列表，不重建输入框：整页重渲染会把正在打字的输入框换成新元素，
+   输入法的拼字过程被打断（拼音还没上屏就被拆散） */
+function refreshTermList(){
+  const list=termList();
+  $("#termList").innerHTML=termListHtml(list);
+  $("#termCount").textContent=list.length;
+  bindTerms();
+}
+function bindTerms(){
+  $$(".term-card").forEach(el=>el.addEventListener("click",e=>{
+    if(e.target.closest(".mark"))return;
+    el.classList.toggle("open");
+  }));
+  $$(".term-card .mark").forEach(el=>el.addEventListener("click",e=>{
+    e.stopPropagation();
+    const t=el.dataset.term,learned=store.get("termLearned",{});
+    learned[t]?delete learned[t]:learned[t]=1;store.set("termLearned",learned);render();
+  }));
+}
 /* ===== 真题 ===== */
 function viewExams(){
   const years=[...new Set(EXAMS.map(e=>e.year))].sort((a,b)=>b-a);
@@ -475,17 +502,16 @@ $("#menuBtn").addEventListener("click",()=>{$("#sidebar").classList.add("open");
     btn.setAttribute("aria-expanded",open?"true":"false");
   }));
   /* 名词 */
-  $$(".term-card").forEach(el=>el.addEventListener("click",e=>{
-    if(e.target.closest(".mark"))return;
-    el.classList.toggle("open");
-  }));
-  $$(".term-card .mark").forEach(el=>el.addEventListener("click",e=>{
-    e.stopPropagation();
-    const t=el.dataset.term,learned=store.get("termLearned",{});
-    learned[t]?delete learned[t]:learned[t]=1;store.set("termLearned",learned);render();
-  }));
+  bindTerms();
   const tq=$("#termQ");
-  if(tq)tq.addEventListener("input",()=>{state.termQ=tq.value;render();const el=$("#termQ");if(el){el.focus();}});
+  if(tq){
+    /* 拼字（输入法组词）期间不筛选，上屏后再筛：拼音字母本身匹配不到任何名词 */
+    let composing=false;
+    const filter=()=>{state.termQ=tq.value;refreshTermList();};
+    tq.addEventListener("compositionstart",()=>{composing=true;});
+    tq.addEventListener("compositionend",()=>{composing=false;filter();});
+    tq.addEventListener("input",e=>{if(!composing&&!e.isComposing)filter();});
+  }
   $$("[data-termsf]").forEach(el=>el.addEventListener("click",()=>{state.termSub=el.dataset.termsf;render();}));
   $$("[data-learnf]").forEach(el=>el.addEventListener("click",()=>{state.termLearn=el.dataset.learnf;render();}));
   /* 真题筛选 */
