@@ -390,6 +390,7 @@ function bindTerms(){
     learned[t]?delete learned[t]:learned[t]=1;store.set("termLearned",learned);render();
   }));
 }
+
 /* ===== 真题 ===== */
 function viewExams(){
   const years=[...new Set(EXAMS.map(e=>e.year))].sort((a,b)=>b-a);
@@ -475,7 +476,7 @@ function bind(){
   }));
   function goChapter(id){closeSide();const target="#/chapter/"+id;if(location.hash===target){applyHash();render();}else location.hash=target;}
   /* 抽屉打开时锁定背景滚动（body.no-scroll） */
-$("#menuBtn").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#mask").classList.add("open");document.body.classList.add("no-scroll");});
+  $("#menuBtn").addEventListener("click",()=>{$("#sidebar").classList.add("open");$("#mask").classList.add("open");document.body.classList.add("no-scroll");});
   $("#mask").addEventListener("click",closeSide);
   $("#fab").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
   /* 考点跳转 */
@@ -587,7 +588,6 @@ function hotData(){
 /* ===== 路由 ===== */
 window.addEventListener("hashchange",()=>{applyHash();render();});
 window.addEventListener("resize",()=>{charts.forEach(c=>{try{c.resize()}catch(_){}});});
-/* 页面滚动后，点开的关联题弹层跟着标签重新定位 */
 window.addEventListener("scroll",()=>{
   const f=$("#fab");if(f)f.style.display=(window.scrollY>400&&COMPACT.matches)?"flex":"none";
   const o=$(".rq.open");if(o)placePop(o);   /* 页面滚动后，点开的弹层跟着标签重新定位 */
