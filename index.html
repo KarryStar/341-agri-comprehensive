@@ -73,7 +73,8 @@
   var t=new Date();
   var days=Math.ceil((new Date(2026,11,19)-t)/864e5);
   var el=document.getElementById("todayChip");
-  if(el)el.textContent=(t.getMonth()+1)+"月"+t.getDate()+"日 · "+(days>0?"距考研 "+days+" 天":"考研进行中 · 加油！");
+  /* 窄屏下 .chip-d（日期部分）由 CSS 隐藏，只留倒计时，给页面标题让出空间 */
+  if(el)el.innerHTML='<span class="chip-d">'+(t.getMonth()+1)+"月"+t.getDate()+'日 · </span>'+(days>0?"距考研 "+days+" 天":"考研进行中 · 加油！");
 })();
 </script>
 </body>

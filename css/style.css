@@ -26,7 +26,7 @@ a{color:inherit;text-decoration:none}
 
 /* ===== 布局 ===== */
 #app{display:flex;min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:266px;background:var(--green-950);color:#EDF3EE;display:flex;flex-direction:column;z-index:60;transition:left .28s ease}
+.sidebar{position:fixed;inset:0 auto 0 0;width:266px;background:var(--green-950);color:#EDF3EE;display:flex;flex-direction:column;z-index:60;transition:transform .28s ease}
 .sidebar .brand{padding:calc(22px + env(safe-area-inset-top)) 20px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
 .sidebar .brand .logo{display:flex;align-items:center;gap:10px}
 .sidebar .brand .logo svg{flex:none}
@@ -256,24 +256,32 @@ a{color:inherit;text-decoration:none}
 
 /* 响应式 */
 @media (max-width:900px){
-  .sidebar{display:none}
-  .sidebar.open{display:flex}
+  .grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}
+}
+/* 平板及以下（含 iPad 竖屏）：侧边栏收进抽屉，改用底部标签导航。
+   关闭时 visibility:hidden，键盘 Tab 与读屏不会落到屏幕外的抽屉里 */
+@media (max-width:1024px){
+  .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+  .sidebar.open{transform:none;visibility:visible;transition:transform .28s ease}
   .main{margin-left:0}
   .topbar .menu-btn{display:flex}
   .mask.open{display:block}
-  .grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}
   .tabbar{display:flex}
-  .content{padding:18px 14px 84px}
+  .content{padding:22px 20px 100px}
+}
+@media (max-width:760px){
+  .topbar{height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 6px;align-items:flex-end}
+  .topbar .crumb{display:none}
+  .content{padding:18px 14px 90px}
 }
 @media (max-width:560px){
   body{font-size:14px}
+  .topbar .chip-d{display:none}
   .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
   .hero-card{padding:22px 18px}
   .hero-card h1{font-size:21px}
   .hero-card .stats{gap:16px}
   .term-grid{grid-template-columns:1fr}
-  .content{padding:14px 12px 84px}
-  .topbar{padding:env(safe-area-inset-top) 12px 6px;align-items:flex-end}
   .kp-pop{width:240px;left:-20px}
   .exam-card .kp-link .kp-pop{left:auto;right:-10px}
 }
