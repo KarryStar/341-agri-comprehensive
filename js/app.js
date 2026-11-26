@@ -26,6 +26,10 @@ const ALL_CH=[...window.CLANG,...window.AGMECH,...window.DB];
 const ALL_KP=[];ALL_CH.forEach(c=>c.kps.forEach(k=>ALL_KP.push({cid:c.id,no:c.no,ch:c.title,kp:k})));
 const KP_MAP={};ALL_KP.forEach(x=>KP_MAP[x.kp.id]=x);
 
+/* 抽屉式布局（侧边栏收起、底部标签导航）的断点，须与 style.css 的 max-width:1024px 一致；
+   回到顶部按钮只在该宽度以下显示 */
+const COMPACT=window.matchMedia("(max-width:1024px)");
+
 /* ===== 状态 ===== */
 const state={
   view:"home", chapter:null, subject:"全部",
@@ -73,7 +77,7 @@ function mediaHtml(kpId){
   if(!m||(!m.img&&!m.vid))return"";
   const cap=p=>String(p).split("/").pop().replace(/\.[^.]+$/,"");
   const n=(m.img||[]).length+(m.vid||[]).length;
-  const figs=`${(m.img||[]).map(p=>`<figure><img src="${esc(p)}" alt="${esc(cap(p))}" loading="lazy"><figcaption class="cap">${esc(cap(p))}</figcaption></figure>`).join("")}${(m.vid||[]).map(p=>`<figure><video src="${esc(p)}" controls preload="metadata"></video><figcaption class="cap">▶ 动画演示 · ${esc(cap(p))}</figcaption></figure>`).join("")}`;
+  const figs=`${(m.img||[]).map(p=>`<figure><img src="${esc(p)}" alt="${esc(cap(p))}" loading="lazy"><figcaption class="cap">${esc(cap(p))}</figcaption></figure>`).join("")}${(m.vid||[]).map(p=>`<figure><video src="${esc(p)}" controls playsinline preload="metadata"></video><figcaption class="cap">▶ 动画演示 · ${esc(cap(p))}</figcaption></figure>`).join("")}`;
   return `<div class="media">
     <button class="media-toggle" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"></path></svg><span>示意图与演示 · ${n} 项</span><span class="cnt">${(m.vid||[]).length? (m.vid||[]).length+" 视频":"仅图片"}</span></button>
     <div class="media-grid">${figs}</div>
@@ -176,6 +180,7 @@ function render(){
   else html=viewHome();
   $("#content").innerHTML=html;
   $("#content").dataset.view=v;   /* 供 CSS 按页面类型调整版心宽度 */
+  $("#fab").style.display=(window.scrollY>400&&COMPACT.matches)?"flex":"none";
   $("#topTitle").textContent=titleOf(v);
   $("#topCrumb").textContent=crumbOf(v);
   nav();bind();
@@ -583,7 +588,10 @@ function hotData(){
 window.addEventListener("hashchange",()=>{applyHash();render();});
 window.addEventListener("resize",()=>{charts.forEach(c=>{try{c.resize()}catch(_){}});});
 /* 页面滚动后，点开的关联题弹层跟着标签重新定位 */
-window.addEventListener("scroll",()=>{const o=$(".rq.open");if(o)placePop(o);},{passive:true});
+window.addEventListener("scroll",()=>{
+  const f=$("#fab");if(f)f.style.display=(window.scrollY>400&&COMPACT.matches)?"flex":"none";
+  const o=$(".rq.open");if(o)placePop(o);   /* 页面滚动后，点开的弹层跟着标签重新定位 */
+},{passive:true});
 /* 点击弹层外 / Esc 关闭关联题悬浮 */
 document.addEventListener("click",e=>{
   if(e.target instanceof Element&&!e.target.closest(".rq"))
